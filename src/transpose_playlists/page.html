@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transpose</title>
+<link rel="icon" href="data:,">
+<style nonce="NONCE">
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f5f5f5, #141414); --panel: light-dark(#ffffff, #1e1e1e); --text: light-dark(#1a1a1a, #ededed);
+  --muted: light-dark(#626262, #a3a3a3); --line: light-dark(#dcdcdc, #383838); --strong: light-dark(#1a1a1a, #f2f2f2);
+  --on-strong: light-dark(#ffffff, #141414); --link: light-dark(#0b57c4, #82b1ff); --good: light-dark(#1b6e3c, #7ccf97);
+  --bad: light-dark(#b3261e, #ff9a92); --bad-bg: light-dark(#fdf1f0, #2e1c1b); --note-bg: light-dark(#f5f5f5, #282828);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+[hidden] { display: none !important; }
+.wrap { max-width: 45rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+.brand { margin: 0; font-size: 1.5rem; font-weight: 650; letter-spacing: -.015em; }
+.lead { margin: .15rem 0 0; color: var(--muted); }
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin: 1.75rem 0 1rem; padding: 0; list-style: none; }
+.steps li { padding-top: .5rem; border-top: 3px solid var(--line); color: var(--muted); font-size: .875rem; }
+.steps .past, .steps .now { border-color: var(--strong); }
+.steps .now { color: var(--text); font-weight: 600; }
+.steps button { border: 0; padding: 0; background: none; color: var(--link); font-size: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: .2em; }
+main { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1.75rem clamp(1.1rem, 4vw, 2rem) 2rem; }
+h2 { margin: 0 0 .4rem; font-size: 1.25rem; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; }
+h2:focus { outline: none; }
+h3 { margin: 1.5rem 0 0; font-size: 1rem; font-weight: 650; }
+p { margin: .4rem 0; }
+a { color: var(--link); }
+button, .file { font: inherit; font-weight: 550; cursor: pointer; border: 1px solid var(--line); color: var(--text); background: var(--panel); border-radius: 6px; padding: .5rem 1rem; }
+button:hover, .file:hover { border-color: var(--muted); }
+button.main { background: var(--strong); border-color: var(--strong); color: var(--on-strong); }
+button.plain { border-color: transparent; background: none; padding: .5rem .25rem; color: var(--link); }
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible, .file:focus-within { outline: 2px solid var(--link); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.25rem; }
+.drop { margin: 1.25rem 0 0; padding: 2rem 1rem; border: 1px dashed var(--muted); border-radius: 8px; text-align: center; }
+.drop.over { border-color: var(--link); border-style: solid; }
+.drop p { margin: .8rem 0 0; }
+.file { display: inline-block; }
+.file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+ul, ol { margin: 1rem 0; padding: 0; }
+ol.how { padding-left: 1.3rem; }
+ol.how li { margin: .5rem 0; padding-left: .25rem; }
+kbd, code { font: .9em ui-monospace, SFMono-Regular, Consolas, monospace; padding: .1em .35em; border: 1px solid var(--line); border-radius: 4px; background: var(--note-bg); }
+li.item { display: flex; gap: 1rem; align-items: baseline; justify-content: space-between; padding: .6rem 0; border-bottom: 1px solid var(--line); list-style: none; }
+li.item button { padding-block: 0; }
+.soft { color: var(--muted); }
+.small { font-size: .875rem; }
+.good { color: var(--good); font-weight: 550; }
+.bad { color: var(--bad); }
+.note { margin: 1rem 0; padding: .8rem 1rem; border-radius: 6px; background: var(--note-bg); }
+.error { margin: 0 0 1.25rem; padding: .8rem 1rem; border-radius: 6px; border: 1px solid var(--bad); background: var(--bad-bg); }
+progress { width: 100%; height: .5rem; margin-top: 1rem; accent-color: var(--link); }
+.tabs { display: inline-flex; margin-top: 1rem; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.tabs button { border: 0; border-radius: 0; padding: .4rem 1.1rem; }
+.tabs [aria-pressed=true] { background: var(--strong); color: var(--on-strong); }
+.song { margin: 0; padding: 1.25rem 0; border: 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.song legend { float: left; width: 100%; padding: 0; font-weight: 650; }
+.song legend + * { clear: both; }
+.option { display: grid; grid-template-columns: auto 1fr auto; gap: 0 .65rem; align-items: baseline; padding: .45rem 0; cursor: pointer; }
+.option:first-of-type { margin-top: .5rem; }
+.option input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--link); transform: translateY(2px); }
+.option .small { grid-column: 2; }
+.option .tag { margin-left: .5rem; }
+select, input[type=text], input[type=password], textarea { width: 100%; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: .5rem .7rem; }
+select { width: auto; }
+textarea { height: 6.5rem; resize: vertical; -webkit-text-security: disc; }
+.pair { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+.pair input { flex: 1 1 14rem; width: auto; }
+details { margin: 1.25rem 0 0; }
+summary { cursor: pointer; font-weight: 550; }
+.bar .soft { margin-left: auto; }
+.bar { position: sticky; bottom: 0; margin: 1.5rem calc(-1 * clamp(1.1rem, 4vw, 2rem)) -2rem; padding: .9rem clamp(1.1rem, 4vw, 2rem); background: var(--panel); border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
+footer { margin-top: 1.25rem; font-size: .875rem; color: var(--muted); }
+footer button { font-size: inherit; margin-right: .75rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="brand">Transpose</h1>
+    <p class="lead">Your Spotify playlists on YouTube Music. Same songs, same order.</p>
+    <ol class="steps" aria-label="Steps"></ol>
+  </header>
+  <main aria-live="polite"></main>
+  <footer>
+    <p>Everything runs on this computer. Transpose is an independent project, not made or approved by Spotify or YouTube.</p>
+    <button class="plain" id="forget">Delete saved data</button> <button class="plain" id="quit">Quit Transpose</button>
+  </footer>
+</div>
+<script nonce="NONCE">
+'use strict'
+const token = location.hash.slice(1), main = document.querySelector('main')
+const STEPS = ['Add', 'Match', 'Review', 'Connect', 'Done']
+let state = {phase: 'add', playlists: []}, connecting = false, notice = '', timer, shown = '', chosen = 'Groq', last = '', windows = /win/i.test(navigator.userAgentData?.platform || navigator.platform)
+
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null && k !== false)); return e }
+const button = (text, onclick, className = '', disabled = false) => el('button', {type: 'button', textContent: text, onclick, className, disabled})
+const time = s => s ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : ''
+const count = (n, word) => n.toLocaleString() + ' ' + word + (n === 1 ? '' : 's')
+const link = (href, text) => el('a', {href, target: '_blank', rel: 'noopener noreferrer', textContent: text})
+const about = o => [o.artist, o.album, time(o.seconds)].filter(Boolean).join(', ')
+
+async function call(path, body) {
+  try {
+    const reply = await fetch('/api/' + path, {method: body ? 'POST' : 'GET', headers: {'X-Token': token, 'Content-Type': 'application/json'}, body: body && JSON.stringify(body)})
+    const data = await reply.json()
+    if (!reply.ok) { notice = data.error; return false }
+    state = data; notice = ''; return true
+  } catch { notice = 'Transpose has stopped. Start it again from the terminal.'; return false }
+}
+async function act(path, body = {}) { const ok = await call(path, body); draw(); return ok }
+
+const BACK = {Add: () => { connecting = false; act('back') }, Review: () => { connecting = false; draw() }}
+
+function steps(step) {
+  document.querySelector('.steps').replaceChildren(...STEPS.map((name, i) => {
+    const label = `${i + 1}. ${name}`, go = i < step && state.phase === 'review' && BACK[name]
+    const item = el('li', {className: i < step ? 'past' : i === step ? 'now' : ''}, go ? Object.assign(button(label, go), {title: `Go back to ${name}`}) : label)
+    if (i === step) item.setAttribute('aria-current', 'step')
+    return item
+  }))
+}
+
+function draw() {
+  clearTimeout(timer)
+  const busy = ['matching', 'creating'].includes(state.phase) || state.suggesting
+  if (state.phase === 'review' && last === 'creating') connecting = true  // it stopped: offer to try again
+  else if (state.phase !== 'review') connecting = false
+  last = state.phase
+  const screen = connecting ? 'connect' : state.phase
+  steps({add: 0, matching: 1, review: 2, connect: 3, creating: 3, done: 4}[screen])
+  const error = notice || state.error
+  main.replaceChildren(...(error ? [el('p', {className: 'error', role: 'alert', textContent: error})] : []), ...screens[screen]())
+  if (screen !== shown) { shown = screen; const h = main.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({preventScroll: true}) } scrollTo(0, 0) }
+  if (busy) timer = setTimeout(async () => { const before = JSON.stringify(state); await call('state'); notice || JSON.stringify(state) !== before ? draw() : (timer = setTimeout(draw, 400)) }, 700)
+}
+
+const base64 = file => new Promise((done, fail) => {
+  const reader = new FileReader()
+  reader.onload = () => done(reader.result.slice(reader.result.indexOf(',') + 1))
+  reader.onerror = fail
+  reader.readAsDataURL(file)
+})
+async function addFiles(files) {
+  const problems = []
+  for (const file of [...files]) {
+    if (!/\.(csv|zip)$/i.test(file.name)) problems.push(`${file.name} is not a CSV or ZIP file.`)
+    else if (!await call('add', {name: file.name, file: await base64(file)})) problems.push(notice)
+  }
+  notice = problems.join(' '); draw()
+}
+
+const screens = {
+  add() {
+    const input = el('input', {type: 'file', accept: '.csv,.zip', multiple: true, onchange: () => addFiles(input.files)})
+    const drop = el('div', {className: 'drop'}, el('label', {className: 'file'}, 'Choose files', input),
+      el('p', {className: 'soft', textContent: `Or drop them here. To pick several, hold ${windows ? 'Ctrl' : 'Command'} while you click.`}))
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over') }
+    drop.ondragleave = () => drop.classList.remove('over')
+    drop.ondrop = e => { e.preventDefault(); addFiles(e.dataTransfer.files) }
+    const songs = state.playlists.reduce((n, p) => n + p.songs, 0)
+    return [
+      el('h2', {textContent: 'Add your playlists'}),
+      el('p', {}, 'Go to ', link('https://exportify.net', 'Exportify'), ', sign in to Spotify there and export your playlists. Add them all at once: several CSV files, or the ZIP file you get from “Export All”.'),
+      drop,
+      state.playlists.length > 0 && el('ul', {}, ...state.playlists.map(p => el('li', {className: 'item'}, el('span', {}, p.name + ' ', el('span', {className: 'soft', textContent: count(p.songs, 'song')})),
+        button('Remove', () => act('remove', {name: p.name}), 'plain')))),
+      el('div', {className: 'row'}, button(songs ? `Match ${count(songs, 'song')}` : 'Match songs', () => act('match'), 'main', !songs), !songs && button('Try it with sample songs', () => act('sample'), 'plain')),
+    ].filter(Boolean)
+  },
+  matching() {
+    const {done, total} = state.progress
+    return [el('h2', {textContent: 'Finding your songs'}), el('p', {textContent: total ? `${done.toLocaleString()} of ${count(total, 'song')} searched on YouTube Music.` : 'These songs are already matched.'}),
+      el('progress', {max: total || 1, value: total ? done : 1}), el('p', {className: 'soft', textContent: 'You can leave this open and come back.'})]
+  },
+  review() {
+    const songs = state.review, open = songs.filter(s => s.choice == null), sure = state.songs - songs.length
+    const hinted = open.filter(hint)
+    // Read the list again on click, so a song decided a moment ago is left alone.
+    const take = (songs, pick) => act('choose', {choices: Object.fromEntries(undecided().filter(songs).map(s => [s.song, pick(s)]))})
+    const parts = [el('h2', {textContent: open.length ? `${count(open.length, 'song')} to check` : 'All songs are ready'}),
+      el('p', {textContent: `${sure.toLocaleString()} of ${count(state.songs, 'song')} matched with confidence.` + (open.length ? ' For the rest, pick the right one or skip it.' : songs.length ? ' You decided the rest.' : '')})]
+    if (state.failed) parts.push(el('div', {className: 'note'}, `${count(state.failed, 'song')} could not be searched. `, button('Search again', () => act('match'), 'plain')))
+    if (open.length) {
+      const key = el('input', {type: 'password', autocomplete: 'off', placeholder: 'Paste your API key'})
+      key.setAttribute('aria-label', 'API key')
+      const service = el('select', {onchange: () => { chosen = service.value }}, ...[['Groq', 'Groq (free tier)'], ['Gemini', 'Google Gemini (free tier)'], ['OpenRouter', 'OpenRouter (free models)'], ['OpenAI', 'OpenAI (paid)'], ['Anthropic', 'Anthropic Claude (paid)']].map(([value, textContent]) => el('option', {value, textContent, selected: value === chosen})))
+      service.setAttribute('aria-label', 'AI service')
+      parts.push(el('div', {className: 'row'}, hinted.length > 0 && Object.assign(button(hintLabel(hinted), () => take(hint, hint)), {id: 'hinted'}), button('Skip the rest', () => take(() => true, () => ''), 'plain')),
+        el('details', {open: state.suggesting}, el('summary', {textContent: 'Get better suggestions from AI (optional)'}),
+          el('p', {className: 'small', textContent: 'Use your own API key. Song names, artists, albums and lengths are sent to the service you choose, and free tiers may use them to improve their products. Your YouTube login is never sent, and the key is not saved. You still confirm every song.'}),
+          el('div', {className: 'pair'}, service, key), el('div', {className: 'row'}, button(state.suggesting ? 'Asking…' : 'Suggest matches', () => { const k = key.value; key.value = ''; act('suggest', {service: chosen, key: k}) }, '', state.suggesting))))
+    }
+    parts.push(...open.map(song))
+    const decided = songs.filter(s => s.choice != null)
+    if (decided.length) parts.push(el('details', {}, el('summary', {textContent: `Change a decision (${decided.length})`}), ...decided.map(song)))
+    parts.push(el('div', {className: 'bar'}, button('Back', BACK.Add), el('span', {className: 'soft', id: 'left', textContent: open.length ? `${open.length} left` : 'Nothing left to check'}),
+      button('Continue', () => { connecting = true; draw() }, 'main', open.length > 0)))
+    return parts
+  },
+  connect() {
+    if (state.account) return [el('h2', {textContent: `Signed in as ${state.account}`}),
+      el('p', {textContent: `Transpose will create or update ${count(state.playlists.length, 'playlist')} in this account. New playlists are unlisted, so only people with the link can open them. Songs you added yourself are never removed.`}),
+      el('div', {className: 'row'}, button(state.error ? 'Try again' : 'Create playlists', () => act('create'), 'main'), button('Back', BACK.Review), button('Use another account', () => act('signout'), 'plain'))]
+    const box = el('textarea', {autocomplete: 'off', spellcheck: false, placeholder: 'Paste here'})
+    box.setAttribute('aria-label', 'Copied request')
+    const go = button('Connect', async () => {
+      const login = box.value; box.value = ''; go.disabled = true; go.textContent = 'Connecting…'
+      if (await act('connect', {login})) navigator.clipboard?.writeText('').catch(() => {})
+    }, 'main')
+    return [
+      el('h2', {textContent: 'Connect YouTube Music'}),
+      el('p', {}, el('strong', {textContent: 'Use a spare Google account. '}), 'Your playlists are saved in it, and you sign in with the same account to listen. It keeps your main account out of this.'),
+      el('div', {className: 'note'}, el('strong', {textContent: 'What you copy here works like a password. '}), 'Never send it to anyone. Transpose keeps it in memory only, sends it only to YouTube, and drops it when your playlists are done.'),
+      el('div', {className: 'tabs', role: 'group', ariaLabel: 'Your computer'}, ...[['Mac', false], ['Windows', true]].map(([name, value]) => {
+        const tab = button(name, () => { windows = value; draw() }); tab.setAttribute('aria-pressed', windows === value); return tab
+      })),
+      guide(), firefox(),       box, el('div', {className: 'row'}, go, button('Back', BACK.Review))]
+  },
+  creating() {
+    const {done, total, label} = state.progress
+    return [el('h2', {textContent: 'Adding songs in order'}), el('p', {textContent: `${label}: ${done.toLocaleString()} of ${count(total, 'song')} in total.`}), el('progress', {max: total || 1, value: done}),
+      el('p', {className: 'soft', textContent: 'If this stops, run it again. It continues where it left off.'})]
+  },
+  done() {
+    const fine = state.reports.every(r => r.in_order && !r.missing.length)
+    return [el('h2', {textContent: fine ? 'Your playlists are ready' : 'Done, with a few things to check'}),
+      el('ul', {}, ...state.reports.map(r => el('li', {className: 'item'}, el('div', {}, link(r.url, r.name), el('div', {className: 'small soft', textContent: r.new ? count(r.songs, 'song') : r.added ? `${count(r.added, 'new song')} added on top, ${count(r.songs, 'song')} in all` : `Nothing new, ${count(r.songs, 'song')} in all`}),
+        r.missing.length > 0 && el('div', {className: 'small bad', textContent: `YouTube did not add: ${r.missing.join(', ')}. Run it again, or add these yourself.`})),
+        el('span', {className: r.in_order ? 'good small' : 'bad small', textContent: r.in_order ? 'Order checked' : 'Order differs'})))),
+      el('h3', {textContent: 'How to listen'}),
+      el('p', {textContent: 'Your playlists are saved in the Google account you just used. Sign in with that account wherever you listen.'}),
+      el('p', {}, el('strong', {textContent: 'With YouTube Premium: '}), 'just use ', link('https://music.youtube.com', 'YouTube Music'), '. No ads, and it keeps playing when your phone is locked.'),
+      el('p', {}, el('strong', {textContent: 'Without Premium: '}), 'YouTube Music is free with ads. You can also try another free player that lets you sign in to YouTube, such as ', link('https://demus.app', 'Demus'), '. Ads differ from app to app.'),
+      el('p', {className: 'small soft', textContent: 'In other players, sign in instead of importing a playlist link: some import only the first 100 songs. Transpose is not connected to them.'}),
+      el('h3', {textContent: 'Your login'}),
+      el('p', {}, 'Transpose has dropped your login. To end it completely, sign out of YouTube Music in the private window. ', link('https://myaccount.google.com/device-activity', 'See your signed-in devices'), '.'),
+      el('h3', {textContent: 'Adding songs later'}),
+      el('p', {textContent: 'Add them in YouTube Music, where new songs go on top. Or add them in Spotify, export that playlist again and run Transpose: it adds only what is new.'}),
+      el('div', {className: 'row'}, button('Move more playlists', () => act('restart'), 'main'))]
+  },
+}
+
+const key = text => el('kbd', {textContent: text})
+function guide() {
+  const keys = (...names) => names.flatMap((n, i) => i ? [' + ', key(n)] : [key(n)])
+  return el('ol', {className: 'how'},
+    el('li', {}, 'Open a private window in Chrome or Edge: ', ...(windows ? keys('Ctrl', 'Shift', 'N') : keys('Command', 'Shift', 'N')), '. Go to ', link('https://music.youtube.com', 'music.youtube.com'), ' there and sign in.'),
+    el('li', {}, 'Open the developer tools: ', ...(windows ? [key('F12'), ' or ', ...keys('Ctrl', 'Shift', 'I')] : keys('Option', 'Command', 'I')), '. Choose the Network tab.'),
+    el('li', {}, 'Type ', el('code', {textContent: '/browse'}), ' in the filter box. Then click Library in YouTube Music, so that a row appears.'),
+    windows ? el('li', {}, 'Right-click a row that starts with “browse”. Choose Copy, then “Copy as cURL (bash)”. “Copy as cURL (cmd)” works too, PowerShell does not.')
+      : el('li', {}, 'Right-click a row that starts with “browse” (or hold ', key('Control'), ' and click). Choose Copy, then “Copy as cURL”.'),
+    el('li', {}, 'Paste it below with ', ...(windows ? keys('Ctrl', 'V') : keys('Command', 'V')), '.'))
+}
+const firefox = () => el('p', {className: 'small soft', textContent: `In Firefox, open the private window with ${windows ? 'Ctrl + Shift + P' : 'Command + Shift + P'}, and choose Copy Value, then Copy as cURL.`})
+const hint = s => s.suggestion || s.likely
+const undecided = () => state.review.filter(s => s.choice == null)
+const hintLabel = songs => `Use the suggested match for ${count(songs.length, 'song')}`
+
+function song(s) {
+  const box = el('fieldset', {className: 'song'}, el('legend', {textContent: s.title}), el('div', {className: 'small soft', textContent: about(s)}))
+  const choose = async video => {
+    if (!await call('choose', {choices: {[s.song]: video}})) return draw()
+    const open = undecided().length, hinted = undecided().filter(hint)
+    if (!open) return draw()
+    const use = document.getElementById('hinted')
+    if (use) { use.textContent = hintLabel(hinted); use.hidden = !hinted.length }
+    document.getElementById('left').textContent = `${open} left`
+    main.querySelector('h2').textContent = `${count(open, 'song')} to check`
+  }
+  const radio = value => el('input', {type: 'radio', name: s.song, checked: s.choice === value, onchange: () => choose(value)})
+  s.options.forEach(o => box.append(el('label', {className: 'option'}, radio(o.id), el('span', {}, el('b', {textContent: o.title}), hint(s) === o.id && el('span', {className: 'good small tag', textContent: s.suggestion ? 'Suggested by AI' : 'Best guess'})),
+    link('https://music.youtube.com/watch?v=' + o.id, 'Listen'), el('span', {className: 'small soft', textContent: about(o) + (o.why.length ? ` (${o.why.join(', ').replace('language not certain', 'language not stated')})` : '')}))))
+  box.append(el('label', {className: 'option'}, radio(''), el('span', {textContent: s.options.length ? 'Skip this song' : 'Nothing found. Skip this song'})))
+  const own = s.choice && !s.options.some(o => o.id === s.choice)
+  const paste = el('input', {type: 'text', placeholder: 'Or paste a YouTube link', value: own ? 'https://youtu.be/' + s.choice : '', oninput: () => {
+    const id = paste.value.match(/(?:[?&]v=|youtu\.be\/|shorts\/)([\w-]{11})/)
+    if (id) { box.querySelectorAll('[type=radio]').forEach(r => { r.checked = false }); choose(id[1]) }
+  }})
+  paste.setAttribute('aria-label', `YouTube link for ${s.title}`)
+  box.append(paste)
+  return box
+}
+
+document.getElementById('forget').onclick = () => { if (confirm('Delete the matches and progress saved on this computer? Your YouTube playlists stay. Running Transpose again would then create new copies.')) act('forget') }
+document.getElementById('quit').onclick = async () => { if (await call('quit', {})) { clearTimeout(timer); main.replaceChildren(el('h2', {textContent: 'Transpose has stopped'}), el('p', {textContent: 'You can close this tab.'})) } }
+call('state').then(draw)
+</script>
+</body>
+</html>

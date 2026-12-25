@@ -1,0 +1,17 @@
+name: Problem or idea
+description: Something does not work, or could be better
+body:
+  - type: markdown
+    attributes:
+      value: "Please do not post your login or the text you copied from YouTube Music. Check that screenshots do not show it either."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, or what is your idea?
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Your computer
+      options: [Mac, Windows, Linux]

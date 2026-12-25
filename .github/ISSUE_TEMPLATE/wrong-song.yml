@@ -1,0 +1,21 @@
+name: Wrong or missing song
+description: Transpose picked the wrong song or did not find it
+labels: [matching]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you! Please do not post your login or the text you copied from YouTube Music."
+  - type: input
+    id: spotify
+    attributes:
+      label: Spotify link of the song
+    validations:
+      required: true
+  - type: input
+    id: youtube
+    attributes:
+      label: YouTube link of the right song, if you know it
+  - type: textarea
+    id: more
+    attributes:
+      label: What did Transpose pick instead?
