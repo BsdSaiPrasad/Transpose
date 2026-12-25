@@ -6,6 +6,7 @@ import os
 import threading
 import time
 import zipfile
+from importlib import import_module
 from types import SimpleNamespace
 
 import pytest
@@ -41,7 +42,8 @@ def server(tmp_path, monkeypatch):
     account = Account()
     monkeypatch.setattr(app_module, "YTMusic", Search)
     monkeypatch.setattr(youtube, "YTMusic", lambda login: account)
-    monkeypatch.setattr(youtube, "time", SimpleNamespace(sleep=lambda s: None))  # only there: wait() below needs the real one
+    for module in (youtube, import_module("transpose_playlists.match")):  # only there: wait() below needs the real one
+        monkeypatch.setattr(module, "time", SimpleNamespace(sleep=lambda s: None))
     server = Server(App(Store(tmp_path)))
     server.account = account
     threading.Thread(target=server.serve_forever, daemon=True).start()
