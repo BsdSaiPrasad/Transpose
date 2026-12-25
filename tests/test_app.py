@@ -6,6 +6,7 @@ import os
 import threading
 import time
 import zipfile
+from types import SimpleNamespace
 
 import pytest
 
@@ -40,7 +41,7 @@ def server(tmp_path, monkeypatch):
     account = Account()
     monkeypatch.setattr(app_module, "YTMusic", Search)
     monkeypatch.setattr(youtube, "YTMusic", lambda login: account)
-    monkeypatch.setattr(youtube.time, "sleep", lambda s: None)
+    monkeypatch.setattr(youtube, "time", SimpleNamespace(sleep=lambda s: None))  # only there: wait() below needs the real one
     server = Server(App(Store(tmp_path)))
     server.account = account
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -63,7 +64,8 @@ def ask(server, path, body=None, **headers):
 
 
 def wait(server, phase):
-    for _ in range(300):
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline:
         state = ask(server, "/api/state")[1]
         if state["phase"] == phase:
             return state
@@ -161,7 +163,7 @@ def test_refused_playlist_keeps_matches_and_can_be_tried_again(server):
     server.account.blocked = True
     ask(server, "/api/create", {})
     state = wait(server, "review")
-    for _ in range(100):  # the message arrives just after the phase
+    for _ in range(500):  # the message arrives just after the phase
         state = ask(server, "/api/state")[1]
         if state["error"]:
             break
